@@ -51,15 +51,17 @@ function ConnectionRequestItem({ connection, investor } : { connection: any, inv
         </Avatar>
         <div className="flex-1">
             <p className="font-medium">{investor.name} <span className="text-muted-foreground text-sm">from {investor.firmName}</span></p>
-            <p className="text-sm text-muted-foreground">Wants to connect with you.</p>
+            <p className="text-sm text-muted-foreground">
+                {connection.initiatedBy === 'investor' ? "Wants to connect with you." : "Connection request sent."}
+            </p>
         </div>
-        {connection.status === 'pending' ? (
+        {connection.status === 'pending' && connection.initiatedBy === 'investor' ? (
             <div className="flex gap-2">
                 <Button size="sm" variant="outline">Deny</Button>
                 <Button size="sm" className="bg-accent hover:bg-accent/90 text-accent-foreground">Approve</Button>
             </div>
         ) : (
-             <Badge variant={connection.status === 'approved' ? 'default' : 'destructive'} className="capitalize flex gap-1 items-center">
+             <Badge variant={connection.status === 'approved' ? 'default' : connection.status === 'denied' ? 'destructive' : 'secondary'} className="capitalize flex gap-1 items-center">
                 {statusIcon[connection.status as keyof typeof statusIcon]}
                 {connection.status}
             </Badge>
@@ -75,7 +77,7 @@ export default function StartupDashboard() {
   
   return (
     <Tabs defaultValue="profile" className="w-full">
-      <TabsList className="grid w-full grid-cols-3">
+      <TabsList className="grid w-full grid-cols-3 mb-6">
         <TabsTrigger value="profile"><Rocket className="w-4 h-4 mr-2"/>My Profile</TabsTrigger>
         <TabsTrigger value="notifications"><Bell className="w-4 h-4 mr-2"/>Notifications</TabsTrigger>
         <TabsTrigger value="connections"><Link2 className="w-4 h-4 mr-2"/>Connections</TabsTrigger>

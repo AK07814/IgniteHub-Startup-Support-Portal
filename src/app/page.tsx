@@ -45,8 +45,8 @@ export default function Home() {
         <section className="w-full pt-24 md:pt-32 lg:pt-40 border-b relative">
           <div className="absolute inset-0 bg-grid-pattern opacity-5 dark:opacity-[0.02]"></div>
           <div className="container px-4 md:px-6 space-y-10 xl:space-y-16 relative">
-            <div className="grid max-w-[1300px] mx-auto gap-4 px-4 sm:px-6 md:px-10 md:grid-cols-2 md:gap-16 items-center">
-              <div>
+            <div className="grid max-w-[1300px] mx-auto gap-4 px-4 sm:px-6 md:px-10 items-center">
+              <div className="text-center">
                 <h1 className="lg:leading-tighter text-3xl font-headline font-bold tracking-tighter sm:text-4xl md:text-5xl xl:text-[3.4rem] 2xl:text-[3.75rem]">
                   The spark for your next big thing starts at <span className="text-primary">IgniteHub</span>
                 </h1>
@@ -62,24 +62,6 @@ export default function Home() {
                     <Link href="/register">I'm an Investor</Link>
                   </Button>
                 </div>
-              </div>
-              <div className="flex flex-col items-center justify-center">
-                 <div className="relative w-full max-w-md">
-                    <div className="absolute -inset-1 bg-gradient-to-r from-primary to-accent rounded-lg blur opacity-25"></div>
-                    <Card className="relative">
-                      <CardHeader>
-                        <CardTitle className="font-headline text-lg flex items-center gap-2">
-                          <Rocket className="text-primary" /> New Match: InnovateAI
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <p className="text-sm text-muted-foreground">AI-driven market analysis platform. Seeking seed funding.</p>
-                        <div className="flex justify-end mt-4">
-                          <Button size="sm" className="bg-accent hover:bg-accent/90 text-accent-foreground">View Profile</Button>
-                        </div>
-                      </CardContent>
-                    </Card>
-                 </div>
               </div>
             </div>
           </div>
