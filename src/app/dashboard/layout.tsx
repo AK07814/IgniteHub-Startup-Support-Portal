@@ -14,70 +14,22 @@ import {
 } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
-  Briefcase,
-  LayoutGrid,
-  Link2,
   Bell,
   User,
   LogOut,
-  Rocket,
-  Lightbulb,
 } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
-import Link from 'next/link';
 import { usePathname, useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 
 const InvestorNav = () => (
   <>
-    <SidebarMenuItem>
-      <SidebarMenuButton href="/dashboard/investor" tooltip="Dashboard">
-        <LayoutGrid />
-        <span>Dashboard</span>
-      </SidebarMenuButton>
-    </SidebarMenuItem>
-    <SidebarMenuItem>
-      <SidebarMenuButton href="/dashboard/investor#ai-suggestions" tooltip="AI Suggestions">
-        <Lightbulb />
-        <span>AI Suggestions</span>
-      </SidebarMenuButton>
-    </SidebarMenuItem>
-    <SidebarMenuItem>
-      <SidebarMenuButton href="/dashboard/investor#connections" tooltip="Connections">
-        <Link2 />
-        <span>Connections</span>
-      </SidebarMenuButton>
-    </SidebarMenuItem>
   </>
 );
 
 const StartupNav = () => (
   <>
-    <SidebarMenuItem>
-      <SidebarMenuButton href="/dashboard/startup" tooltip="Dashboard">
-        <LayoutGrid />
-        <span>Dashboard</span>
-      </SidebarMenuButton>
-    </SidebarMenuItem>
-    <SidebarMenuItem>
-      <SidebarMenuButton href="/dashboard/startup#profile" tooltip="My Profile">
-        <Rocket />
-        <span>My Profile</span>
-      </SidebarMenuButton>
-    </SidebarMenuItem>
-    <SidebarMenuItem>
-      <SidebarMenuButton href="/dashboard/startup#notifications" tooltip="Notifications">
-        <Bell />
-        <span>Notifications</span>
-      </SidebarMenuButton>
-    </SidebarMenuItem>
-    <SidebarMenuItem>
-      <SidebarMenuButton href="/dashboard/startup#connections" tooltip="Connections">
-        <Link2 />
-        <span>Connections</span>
-      </SidebarMenuButton>
-    </SidebarMenuItem>
   </>
 );
 
