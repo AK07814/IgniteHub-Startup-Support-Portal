@@ -171,59 +171,6 @@
         "status",
         "requestDate"
       ]
-    },
-    "Notification": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Notification",
-      "type": "object",
-      "description": "Represents a notification for a user on the IgniteHub platform.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Notification entity."
-        },
-        "userId": {
-          "type": "string",
-          "description": "The ID of the user who receives the notification."
-        },
-        "type": {
-          "type": "string",
-          "description": "The type of notification (e.g., INTEREST, CONNECTION_REQUEST)."
-        },
-        "fromUser": {
-          "type": "object",
-          "description": "Information about the user who triggered the notification.",
-          "properties": {
-            "id": {
-              "type": "string"
-            },
-            "name": {
-              "type": "string"
-            },
-            "avatarUrl": {
-              "type": "string",
-              "format": "uri"
-            }
-          }
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "The date and time when the notification was created.",
-          "format": "date-time"
-        },
-        "read": {
-          "type": "boolean",
-          "description": "Indicates whether the notification has been read."
-        }
-      },
-      "required": [
-        "id",
-        "userId",
-        "type",
-        "fromUser",
-        "createdAt",
-        "read"
-      ]
     }
   },
   "auth": {
@@ -294,22 +241,6 @@
             {
               "name": "connectionRequestId",
               "description": "The unique identifier for the connection request."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/notifications/{notificationId}",
-        "definition": {
-          "entityName": "Notification",
-          "schema": {
-            "$ref": "#/backend/entities/Notification"
-          },
-          "description": "Stores notifications for users. Includes `userId` to allow users to read their own notifications.",
-          "params": [
-            {
-              "name": "notificationId",
-              "description": "The unique identifier for the notification."
             }
           ]
         }
