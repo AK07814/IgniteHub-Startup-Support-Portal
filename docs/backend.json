@@ -1,0 +1,251 @@
+{
+  "entities": {
+    "Startup": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Startup",
+      "type": "object",
+      "description": "Represents a startup company seeking investment on the IgniteHub platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Startup entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The official name of the startup company."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed overview of the startup's mission, vision, and activities."
+        },
+        "industry": {
+          "type": "string",
+          "description": "The primary industry sector in which the startup operates."
+        },
+        "location": {
+          "type": "string",
+          "description": "The geographical location of the startup's headquarters."
+        },
+        "website": {
+          "type": "string",
+          "description": "The official website URL of the startup.",
+          "format": "uri"
+        },
+        "contactEmail": {
+          "type": "string",
+          "description": "The primary email address for contacting the startup.",
+          "format": "email"
+        },
+        "logoUrl": {
+          "type": "string",
+          "description": "URL of the startup's logo image.",
+          "format": "uri"
+        },
+        "fundingStage": {
+          "type": "string",
+          "description": "The current funding stage of the startup (e.g., Seed, Series A, etc.)."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:1 Startup)"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "industry",
+        "location",
+        "contactEmail",
+        "fundingStage",
+        "userId"
+      ]
+    },
+    "Investor": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Investor",
+      "type": "object",
+      "description": "Represents an investor on the IgniteHub platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Investor entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the investor (individual or firm)."
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of investor (e.g., Angel, VC, Corporate)."
+        },
+        "investmentFocus": {
+          "type": "array",
+          "description": "Areas in which the investor focused on.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "location": {
+          "type": "string",
+          "description": "The geographical location of the investor's headquarters."
+        },
+        "contactEmail": {
+          "type": "string",
+          "description": "The primary email address for contacting the investor.",
+          "format": "email"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:1 Investor)"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "type",
+        "investmentFocus",
+        "location",
+        "contactEmail",
+        "userId"
+      ]
+    },
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user (either a startup representative or an investor) on the IgniteHub platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address for login and communication.",
+          "format": "email"
+        },
+        "userType": {
+          "type": "string",
+          "description": "The type of user (e.g., Startup, Investor)."
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "userType"
+      ]
+    },
+    "ConnectionRequest": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ConnectionRequest",
+      "type": "object",
+      "description": "Represents a request from an investor to connect with a startup.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ConnectionRequest entity."
+        },
+        "investorId": {
+          "type": "string",
+          "description": "Reference to Investor. (Relationship: Investor 1:N ConnectionRequest)"
+        },
+        "startupId": {
+          "type": "string",
+          "description": "Reference to Startup. (Relationship: Startup 1:N ConnectionRequest)"
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the connection request (e.g., Pending, Approved, Rejected)."
+        },
+        "requestDate": {
+          "type": "string",
+          "description": "The date and time when the connection request was made.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "investorId",
+        "startupId",
+        "status",
+        "requestDate"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information.  Path-based ownership enforced by the `userId` parameter.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/startups/{startupId}",
+        "definition": {
+          "entityName": "Startup",
+          "schema": {
+            "$ref": "#/backend/entities/Startup"
+          },
+          "description": "Stores startup profile information. Includes `userId` for authorization.",
+          "params": [
+            {
+              "name": "startupId",
+              "description": "The unique identifier for the startup."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/investors/{investorId}",
+        "definition": {
+          "entityName": "Investor",
+          "schema": {
+            "$ref": "#/backend/entities/Investor"
+          },
+          "description": "Stores investor profile information. Includes `userId` for authorization.",
+          "params": [
+            {
+              "name": "investorId",
+              "description": "The unique identifier for the investor."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/connectionRequests/{connectionRequestId}",
+        "definition": {
+          "entityName": "ConnectionRequest",
+          "schema": {
+            "$ref": "#/backend/entities/ConnectionRequest"
+          },
+          "description": "Stores connection requests between investors and startups.",
+          "params": [
+            {
+              "name": "connectionRequestId",
+              "description": "The unique identifier for the connection request."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability for the IgniteHub application.  User data is separated into `/users/{userId}` to manage user-specific data, while startups and investors have their own top-level collections (`/startups` and `/investors`) containing the respective profile data.  A `userId` field in both `/startups` and `/investors` ensures proper link to user account and enables path-based authorization. `ConnectionRequest` entities are stored under a top level `/connectionRequests` collection to allow secure listing and querying (QAP).  Since connection requests involve both startups and investors, storing them in a separate collection avoids complex subcollection queries and security rules.\n\n**Authorization Independence:** The structure avoids hierarchical authorization dependencies. The `ConnectionRequest` collection does not rely on `get()` calls to the parent `startup` or `investor` documents. Instead, the `investorId` and `startupId` are directly available within each `ConnectionRequest` document, making security rules straightforward and atomic.\n\n**QAPs (Rules are not Filters):** The segregation of data into separate collections (`/startups`, `/investors`, `/connectionRequests`, `/users`) allows for secure `list` operations.  For example, listing startups does not require filtering out private data, as all documents in the `/startups` collection share the same security posture (publicly listable, editable only by the owning user)."
+  }
+}
