@@ -132,11 +132,11 @@ export function StartupProfileForm({ startup }: StartupProfileFormProps) {
                 render={({ field }) => (
                     <FormItem>
                     <FormLabel>Stage</FormLabel>
-                    <Select onValuechange={field.onChange} defaultValue={field.value}>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                         <SelectTrigger>
                             <SelectValue placeholder="Select your current stage" />
-                        </Trigger>
+                        </SelectTrigger>
                         </FormControl>
                         <SelectContent>
                             <SelectItem value="Idea">Idea</SelectItem>
