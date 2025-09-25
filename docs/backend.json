@@ -171,6 +171,45 @@
         "status",
         "requestDate"
       ]
+    },
+     "Notification": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Notification",
+      "type": "object",
+      "description": "Represents a notification for a user on the IgniteHub platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Notification entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who receives the notification."
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of notification (e.g., INTEREST, CONNECTION_REQUEST)."
+        },
+        "fromUser": {
+          "type": "object",
+          "description": "Information about the user who triggered the notification.",
+          "properties": {
+            "id": { "type": "string" },
+            "name": { "type": "string" },
+            "avatarUrl": { "type": "string", "format": "uri" }
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "The date and time when the notification was created.",
+          "format": "date-time"
+        },
+        "read": {
+          "type": "boolean",
+          "description": "Indicates whether the notification has been read."
+        }
+      },
+      "required": ["id", "userId", "type", "fromUser", "createdAt", "read"]
     }
   },
   "auth": {
@@ -244,8 +283,22 @@
             }
           ]
         }
+      },
+      {
+        "path": "/notifications/{notificationId}",
+        "definition": {
+          "entityName": "Notification",
+          "schema": { "$ref": "#/backend/entities/Notification" },
+          "description": "Stores notifications for users. Includes `userId` to allow users to read their own notifications.",
+          "params": [
+            {
+              "name": "notificationId",
+              "description": "The unique identifier for the notification."
+            }
+          ]
+        }
       }
     ],
-    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability for the IgniteHub application.  User data is separated into `/users/{userId}` to manage user-specific data, while startups and investors have their own top-level collections (`/startups` and `/investors`) containing the respective profile data.  A `userId` field in both `/startups` and `/investors` ensures proper link to user account and enables path-based authorization. `ConnectionRequest` entities are stored under a top level `/connectionRequests` collection to allow secure listing and querying (QAP).  Since connection requests involve both startups and investors, storing them in a separate collection avoids complex subcollection queries and security rules.\n\n**Authorization Independence:** The structure avoids hierarchical authorization dependencies. The `ConnectionRequest` collection does not rely on `get()` calls to the parent `startup` or `investor` documents. Instead, the `investorId` and `startupId` are directly available within each `ConnectionRequest` document, making security rules straightforward and atomic.\n\n**QAPs (Rules are not Filters):** The segregation of data into separate collections (`/startups`, `/investors`, `/connectionRequests`, `/users`) allows for secure `list` operations.  For example, listing startups does not require filtering out private data, as all documents in the `/startups` collection share the same security posture (publicly listable, editable only by the owning user)."
+    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability for the IgniteHub application.  User data is separated into `/users/{userId}` to manage user-specific data, while startups and investors have their own top-level collections (`/startups` and `/investors`) containing the respective profile data.  A `userId` field in both `/startups` and `/investors` ensures proper link to user account and enables path-based authorization. `ConnectionRequest` entities are stored under a top level `/connectionRequests` collection to allow secure listing and querying (QAP).  Since connection requests involve both startups and investors, storing them in a separate collection avoids complex subcollection queries and security rules.\n\n**Authorization Independence:** The structure avoids hierarchical authorization dependencies. The `ConnectionRequest` collection does not rely on `get()` calls to the parent `startup` or `investor` documents. Instead, the `investorId` and `startupId` are directly available within each `ConnectionRequest` document, making security rules straightforward and atomic.\n\n**QAPs (Rules are not Filters):** The segregation of data into separate collections (`/startups`, `/investors`, `/connectionRequests`, `/users`, `/notifications`) allows for secure `list` operations.  For example, listing startups does not require filtering out private data, as all documents in the `/startups` collection share the same security posture (publicly listable, editable only by the owning user). The `/notifications` collection allows a user to query for their own notifications without exposing notifications of other users."
   }
 }
