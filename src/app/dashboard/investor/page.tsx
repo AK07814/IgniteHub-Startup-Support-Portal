@@ -1,4 +1,5 @@
-import { mockStartups, mockInvestors, mockConnections } from "@/lib/data";
+"use client";
+
 import { StartupCard } from "@/components/dashboard/startup-card";
 import { AiSuggestions } from "@/components/dashboard/ai-suggestions";
 import { Input } from "@/components/ui/input";
@@ -13,25 +14,36 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { CheckCircle2, XCircle, Hourglass, Link2 } from "lucide-react";
+import { useCollection, useDoc, useFirebase, useMemoFirebase } from "@/firebase";
+import { collection, doc, query, where } from "firebase/firestore";
+import type { Startup, Investor, Connection } from "@/lib/types";
 
-function ConnectionItem({ connection, startup, investor }: any) {
+
+function ConnectionItem({ connection }: { connection: Connection & {id: string} }) {
+  const { firestore } = useFirebase();
+  const startupRef = useMemoFirebase(() => doc(firestore, 'startups', connection.startupId), [firestore, connection.startupId]);
+  const { data: startup, isLoading } = useDoc<Startup>(startupRef);
+
   const statusIcon = {
     pending: <Hourglass className="h-4 w-4 text-yellow-500" />,
     approved: <CheckCircle2 className="h-4 w-4 text-green-500" />,
     denied: <XCircle className="h-4 w-4 text-red-500" />,
   };
-  const user = connection.initiatedBy === 'investor' ? startup : investor;
+  
+  if (isLoading || !startup) {
+    return <div className="flex items-center gap-4">Loading connection...</div>;
+  }
   
   return (
      <div className="flex items-center gap-4">
         <Avatar>
-            <AvatarImage src={user.logoUrl || user.avatarUrl} alt={user.name} />
-            <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+            <AvatarImage src={startup.logoUrl} alt={startup.name} />
+            <AvatarFallback>{startup.name.charAt(0)}</AvatarFallback>
         </Avatar>
         <div className="flex-1">
-            <p className="font-medium">{user.name}</p>
+            <p className="font-medium">{startup.name}</p>
             <p className="text-sm text-muted-foreground">
-                {connection.initiatedBy === 'investor' ? "You initiated a connection" : `${user.name} wants to connect`}
+                {connection.initiatedBy === 'investor' ? "You initiated a connection" : `${startup.name} wants to connect`}
             </p>
         </div>
         <Badge variant={connection.status === 'approved' ? 'default' : connection.status === 'denied' ? 'destructive' : 'secondary'} className="capitalize flex gap-1 items-center">
@@ -44,8 +56,26 @@ function ConnectionItem({ connection, startup, investor }: any) {
 
 
 export default function InvestorDashboard() {
-  const investor = mockInvestors[0];
-  const startupProfilesForAI = mockStartups.map(s => JSON.stringify(s));
+  const { user, firestore } = useFirebase();
+
+  const investorQuery = useMemoFirebase(() => user ? query(collection(firestore, 'investors'), where('userId', '==', user.uid)) : null, [firestore, user]);
+  const { data: investors, isLoading: isLoadingInvestors } = useCollection<Investor>(investorQuery);
+  const investor = investors?.[0];
+
+  const { data: startups, isLoading: isLoadingStartups } = useCollection<Startup>(useMemoFirebase(() => collection(firestore, 'startups'), [firestore]));
+
+  const connectionsQuery = useMemoFirebase(() => investor ? query(collection(firestore, 'connectionRequests'), where('investorId', '==', investor.id)) : null, [firestore, investor]);
+  const { data: connections, isLoading: isLoadingConnections } = useCollection<Connection>(connectionsQuery);
+
+  const startupProfilesForAI = startups?.map(s => JSON.stringify(s)) || [];
+
+  if (isLoadingInvestors || isLoadingStartups || isLoadingConnections) {
+    return <div>Loading dashboard...</div>
+  }
+
+  if (!investor) {
+    return <div>No investor profile found for this user.</div>
+  }
 
   return (
     <div className="space-y-8">
@@ -75,7 +105,7 @@ export default function InvestorDashboard() {
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
-            {mockStartups.map((startup) => (
+            {startups?.map((startup) => (
               <StartupCard key={startup.id} startup={startup} />
             ))}
           </div>
@@ -95,10 +125,9 @@ export default function InvestorDashboard() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                {mockConnections.filter(c => c.investorId === investor.id).map(connection => {
-                    const startup = mockStartups.find(s => s.id === connection.startupId);
-                    return <ConnectionItem key={connection.id} connection={connection} startup={startup} investor={investor}/>
-                })}
+                {connections?.map(connection => (
+                  <ConnectionItem key={connection.id} connection={connection} />
+                ))}
               </CardContent>
             </Card>
            </div>

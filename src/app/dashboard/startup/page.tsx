@@ -1,21 +1,29 @@
-import { mockStartups, mockInvestors, mockNotifications, mockConnections } from "@/lib/data";
+"use client";
+
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Rocket, Bell, Link2, Hourglass, CheckCircle2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { StartupProfileForm } from "@/components/dashboard/startup-profile-form";
 import { formatDistanceToNow } from "date-fns";
+import { useCollection, useDoc, useFirebase, useMemoFirebase } from "@/firebase";
+import { collection, doc, query, where } from "firebase/firestore";
+import type { Startup, Investor, Notification, Connection } from "@/lib/types";
 
-function NotificationItem({ notification }: { notification: (typeof mockNotifications)[0] }) {
+function NotificationItem({ notification }: { notification: Notification }) {
   let message;
+  // Note: fromUser would need to be fetched, simplified for now
+  const fromUserName = "An Investor";
+  const fromUserAvatar = "https://picsum.photos/seed/205/200/200";
+
   switch (notification.type) {
     case "INTEREST":
-      message = <p><span className="font-semibold">{notification.fromUser.name}</span> showed interest in your startup.</p>;
+      message = <p><span className="font-semibold">{fromUserName}</span> showed interest in your startup.</p>;
       break;
     case "CONNECTION_REQUEST":
-       message = <p><span className="font-semibold">{notification.fromUser.name}</span> wants to connect with you.</p>;
+       message = <p><span className="font-semibold">{fromUserName}</span> wants to connect with you.</p>;
        break;
     default:
         return null;
@@ -24,8 +32,8 @@ function NotificationItem({ notification }: { notification: (typeof mockNotifica
   return (
     <div className="flex items-start gap-4 p-4 hover:bg-muted/50 rounded-lg transition-colors">
         <Avatar>
-            <AvatarImage src={notification.fromUser.avatarUrl} alt={notification.fromUser.name} />
-            <AvatarFallback>{notification.fromUser.name.charAt(0)}</AvatarFallback>
+            <AvatarImage src={fromUserAvatar} alt={fromUserName} />
+            <AvatarFallback>{fromUserName.charAt(0)}</AvatarFallback>
         </Avatar>
         <div className="flex-1">
             {message}
@@ -36,7 +44,7 @@ function NotificationItem({ notification }: { notification: (typeof mockNotifica
   )
 }
 
-function ConnectionRequestItem({ connection, investor } : { connection: any, investor: any}) {
+function ConnectionRequestItem({ connection } : { connection: Connection & {id: string}, investor?: (Investor & {id: string}) | null }) {
    const statusIcon = {
     pending: <Hourglass className="h-4 w-4 text-yellow-500" />,
     approved: <CheckCircle2 className="h-4 w-4 text-green-500" />,
@@ -46,11 +54,11 @@ function ConnectionRequestItem({ connection, investor } : { connection: any, inv
   return (
      <div className="flex items-center gap-4 p-4 border rounded-lg">
         <Avatar>
-            <AvatarImage src={investor.avatarUrl} alt={investor.name} />
-            <AvatarFallback>{investor.name.charAt(0)}</AvatarFallback>
+            <AvatarImage src={investor?.avatarUrl} alt={investor?.name} />
+            <AvatarFallback>{investor?.name?.charAt(0)}</AvatarFallback>
         </Avatar>
         <div className="flex-1">
-            <p className="font-medium">{investor.name} <span className="text-muted-foreground text-sm">from {investor.firmName}</span></p>
+            <p className="font-medium">{investor?.name} <span className="text-muted-foreground text-sm">from {investor?.firmName}</span></p>
             <p className="text-sm text-muted-foreground">
                 {connection.initiatedBy === 'investor' ? "Wants to connect with you." : "Connection request sent."}
             </p>
@@ -70,11 +78,50 @@ function ConnectionRequestItem({ connection, investor } : { connection: any, inv
   )
 }
 
+function InvestorDetail({ investorId }: { investorId: string }) {
+    const { firestore } = useFirebase();
+    const investorRef = useMemoFirebase(() => doc(firestore, 'investors', investorId), [firestore, investorId]);
+    const { data: investor, isLoading } = useDoc<Investor>(investorRef);
+
+    if (isLoading || !investor) {
+        return <div>Loading investor...</div>;
+    }
+
+    return <span>{investor.name}</span>
+}
+
 export default function StartupDashboard() {
-  const startup = mockStartups[0]; // Assuming this is the logged-in startup
-  const notifications = mockNotifications.filter(n => n.userId === startup.id && (n.type === 'INTEREST' || n.type === 'CONNECTION_REQUEST'));
-  const connections = mockConnections.filter(c => c.startupId === startup.id);
-  
+  const { user, firestore } = useFirebase();
+
+  const startupQuery = useMemoFirebase(() => user ? query(collection(firestore, 'startups'), where('userId', '==', user.uid)) : null, [firestore, user]);
+  const { data: startups, isLoading: isLoadingStartups } = useCollection<Startup>(startupQuery);
+  const startup = startups?.[0];
+
+  const notificationsQuery = useMemoFirebase(() => startup ? query(collection(firestore, 'notifications'), where('userId', '==', startup.id)) : null, [firestore, startup]);
+  const { data: notifications, isLoading: isLoadingNotifications } = useCollection<Notification>(notificationsQuery);
+
+  const connectionsQuery = useMemoFirebase(() => startup ? query(collection(firestore, 'connectionRequests'), where('startupId', '==', startup.id)) : null, [firestore, startup]);
+  const { data: connections, isLoading: isLoadingConnections } = useCollection<Connection>(connectionsQuery);
+
+  const investorsQuery = useMemoFirebase(() => {
+      if (!connections || connections.length === 0) return null;
+      const investorIds = [...new Set(connections.map(c => c.investorId))];
+      if (investorIds.length === 0) return null;
+      return query(collection(firestore, 'investors'), where('id', 'in', investorIds));
+  }, [firestore, connections]);
+  const { data: investors, isLoading: isLoadingInvestors } = useCollection<Investor>(investorsQuery);
+
+
+  const isLoading = isLoadingStartups || isLoadingNotifications || isLoadingConnections || isLoadingInvestors;
+
+  if (isLoading) {
+    return <div>Loading Dashboard...</div>
+  }
+
+  if (!startup) {
+    return <div>No startup profile found for this user.</div>
+  }
+
   return (
     <Tabs defaultValue="profile" className="w-full">
       <TabsList className="grid w-full grid-cols-3 mb-6">
@@ -104,7 +151,7 @@ export default function StartupDashboard() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
-            {notifications.length > 0 ? notifications.map(n => <NotificationItem key={n.id} notification={n} />) : <p className="text-muted-foreground text-center py-8">No new notifications.</p>}
+            {notifications && notifications.length > 0 ? notifications.map(n => <NotificationItem key={n.id} notification={n} />) : <p className="text-muted-foreground text-center py-8">No new notifications.</p>}
           </CardContent>
         </Card>
       </TabsContent>
@@ -117,9 +164,8 @@ export default function StartupDashboard() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-             {connections.length > 0 ? connections.map(c => {
-                 const investor = mockInvestors.find(i => i.id === c.investorId);
-                 if (!investor) return null;
+             {connections && connections.length > 0 ? connections.map(c => {
+                 const investor = investors?.find(i => i.id === c.investorId);
                  return <ConnectionRequestItem key={c.id} connection={c} investor={investor}/>
              }) : <p className="text-muted-foreground text-center py-8">No connection requests yet.</p>}
           </CardContent>

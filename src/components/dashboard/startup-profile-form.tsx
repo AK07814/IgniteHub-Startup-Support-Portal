@@ -24,6 +24,8 @@ import {
 } from "@/components/ui/select";
 import type { Startup } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
+import { useFirebase, updateDocumentNonBlocking } from "@/firebase";
+import { doc } from "firebase/firestore";
 
 const profileFormSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
@@ -40,11 +42,12 @@ const profileFormSchema = z.object({
 type ProfileFormValues = z.infer<typeof profileFormSchema>;
 
 interface StartupProfileFormProps {
-  startup: Startup;
+  startup: Startup & { id: string };
 }
 
 export function StartupProfileForm({ startup }: StartupProfileFormProps) {
   const { toast } = useToast();
+  const { firestore } = useFirebase();
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
     defaultValues: {
@@ -61,7 +64,11 @@ export function StartupProfileForm({ startup }: StartupProfileFormProps) {
   });
 
   function onSubmit(data: ProfileFormValues) {
-    console.log(data);
+    if (!firestore || !startup.id) return;
+    
+    const startupDocRef = doc(firestore, 'startups', startup.id);
+    updateDocumentNonBlocking(startupDocRef, data);
+
     toast({
       title: "Profile Updated!",
       description: "Your startup profile has been successfully saved.",
@@ -132,7 +139,7 @@ export function StartupProfileForm({ startup }: StartupProfileFormProps) {
                         <FormControl>
                         <SelectTrigger>
                             <SelectValue placeholder="Select your current stage" />
-                        </SelectTrigger>
+                        </Trigger>
                         </FormControl>
                         <SelectContent>
                             <SelectItem value="Idea">Idea</SelectItem>

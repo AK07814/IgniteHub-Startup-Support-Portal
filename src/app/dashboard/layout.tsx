@@ -1,3 +1,5 @@
+"use client";
+
 import {
   SidebarProvider,
   Sidebar,
@@ -24,12 +26,9 @@ import {
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import Link from 'next/link';
-
-// This is a dummy function to simulate getting user role.
-// In a real app, this would come from your auth session.
-const getUserRole = (pathname: string): 'startup' | 'investor' => {
-  return pathname.includes('/investor') ? 'investor' : 'startup';
-}
+import { usePathname, useRouter } from "next/navigation";
+import { useFirebase } from "@/firebase";
+import { signOut } from "firebase/auth";
 
 const InvestorNav = () => (
   <>
@@ -86,18 +85,31 @@ const StartupNav = () => (
 
 export default function DashboardLayout({
   children,
-  params
 }: {
   children: React.ReactNode;
-  params: { pathname: string };
 }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { auth, user, isUserLoading } = useFirebase();
 
-  // We are faking the role based on url for this demo.
-  // In a real app, you would get this from a server-side session.
-  const role = params.pathname?.includes('/investor') ? 'investor' : 'startup';
+  const handleLogout = async () => {
+    await signOut(auth);
+    router.push('/login');
+  };
 
-  const userName = role === 'investor' ? 'Aria Montgomery' : 'Alex Chen';
-  const userAvatar = role === 'investor' ? 'https://picsum.photos/seed/201/200/200' : 'https://picsum.photos/seed/301/200/200';
+  const role = pathname.includes('/investor') ? 'investor' : 'startup';
+
+  if (isUserLoading) {
+    return <div>Loading...</div>; // Or a proper loading skeleton
+  }
+
+  if (!user) {
+    router.push('/login');
+    return null;
+  }
+  
+  const userName = user.displayName || user.email || (role === 'investor' ? 'Aria Montgomery' : 'Alex Chen');
+  const userAvatar = user.photoURL || (role === 'investor' ? 'https://picsum.photos/seed/201/200/200' : 'https://picsum.photos/seed/301/200/200');
   
   return (
     <SidebarProvider defaultOpen>
@@ -119,7 +131,7 @@ export default function DashboardLayout({
                 </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-                <SidebarMenuButton href="/" tooltip="Log Out">
+                <SidebarMenuButton onClick={handleLogout} tooltip="Log Out">
                     <LogOut />
                     <span>Log Out</span>
                 </SidebarMenuButton>
