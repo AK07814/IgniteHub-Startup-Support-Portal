@@ -8,15 +8,15 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { StartupProfileForm } from "@/components/dashboard/startup-profile-form";
 import { formatDistanceToNow } from "date-fns";
-import { useCollection, useDoc, useFirebase, useMemoFirebase } from "@/firebase";
-import { collection, doc, query, where } from "firebase/firestore";
+import { mockConnections, mockInvestors, mockNotifications, mockStartups } from "@/lib/data";
 import type { Startup, Investor, Notification, Connection } from "@/lib/types";
+import { useMemo } from "react";
+
 
 function NotificationItem({ notification }: { notification: Notification }) {
   let message;
-  // Note: fromUser would need to be fetched, simplified for now
-  const fromUserName = "An Investor";
-  const fromUserAvatar = "https://picsum.photos/seed/205/200/200";
+  const fromUserName = notification.fromUser.name;
+  const fromUserAvatar = notification.fromUser.avatarUrl;
 
   switch (notification.type) {
     case "INTEREST":
@@ -44,7 +44,8 @@ function NotificationItem({ notification }: { notification: Notification }) {
   )
 }
 
-function ConnectionRequestItem({ connection } : { connection: Connection & {id: string}, investor?: (Investor & {id: string}) | null }) {
+function ConnectionRequestItem({ connection } : { connection: Connection & {id: string} }) {
+   const investor = mockInvestors.find(i => i.id === connection.investorId);
    const statusIcon = {
     pending: <Hourglass className="h-4 w-4 text-yellow-500" />,
     approved: <CheckCircle2 className="h-4 w-4 text-green-500" />,
@@ -58,7 +59,7 @@ function ConnectionRequestItem({ connection } : { connection: Connection & {id: 
             <AvatarFallback>{investor?.name?.charAt(0)}</AvatarFallback>
         </Avatar>
         <div className="flex-1">
-            <p className="font-medium">{investor?.name} <span className="text-muted-foreground text-sm">from {investor?.firmName}</span></p>
+            <p className="font-medium">{investor?.name} <span className="text-muted-foreground text-sm">from their firm</span></p>
             <p className="text-sm text-muted-foreground">
                 {connection.initiatedBy === 'investor' ? "Wants to connect with you." : "Connection request sent."}
             </p>
@@ -78,48 +79,14 @@ function ConnectionRequestItem({ connection } : { connection: Connection & {id: 
   )
 }
 
-function InvestorDetail({ investorId }: { investorId: string }) {
-    const { firestore } = useFirebase();
-    const investorRef = useMemoFirebase(() => doc(firestore, 'investors', investorId), [firestore, investorId]);
-    const { data: investor, isLoading } = useDoc<Investor>(investorRef);
-
-    if (isLoading || !investor) {
-        return <div>Loading investor...</div>;
-    }
-
-    return <span>{investor.name}</span>
-}
-
 export default function StartupDashboard() {
-  const { user, firestore } = useFirebase();
-
-  const startupQuery = useMemoFirebase(() => user ? query(collection(firestore, 'startups'), where('userId', '==', user.uid)) : null, [firestore, user]);
-  const { data: startups, isLoading: isLoadingStartups } = useCollection<Startup>(startupQuery);
-  const startup = startups?.[0];
-
-  const notificationsQuery = useMemoFirebase(() => startup ? query(collection(firestore, 'notifications'), where('userId', '==', startup.id)) : null, [firestore, startup]);
-  const { data: notifications, isLoading: isLoadingNotifications } = useCollection<Notification>(notificationsQuery);
-
-  const connectionsQuery = useMemoFirebase(() => startup ? query(collection(firestore, 'connectionRequests'), where('startupId', '==', startup.id)) : null, [firestore, startup]);
-  const { data: connections, isLoading: isLoadingConnections } = useCollection<Connection>(connectionsQuery);
-
-  const investorsQuery = useMemoFirebase(() => {
-      if (!connections || connections.length === 0) return null;
-      const investorIds = [...new Set(connections.map(c => c.investorId))];
-      if (investorIds.length === 0) return null;
-      return query(collection(firestore, 'investors'), where('id', 'in', investorIds));
-  }, [firestore, connections]);
-  const { data: investors, isLoading: isLoadingInvestors } = useCollection<Investor>(investorsQuery);
-
-
-  const isLoading = isLoadingStartups || isLoadingNotifications || isLoadingConnections || isLoadingInvestors;
-
-  if (isLoading) {
-    return <div>Loading Dashboard...</div>
-  }
+  const startup = useMemo(() => mockStartups[0], []);
+  const notifications = useMemo(() => mockNotifications.filter(n => n.userId === startup.id), [startup.id]);
+  const connections = useMemo(() => mockConnections.filter(c => c.startupId === startup.id), [startup.id]);
+  
 
   if (!startup) {
-    return <div>No startup profile found for this user.</div>
+    return <div>Loading Dashboard...</div>
   }
 
   return (
@@ -164,10 +131,7 @@ export default function StartupDashboard() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-             {connections && connections.length > 0 ? connections.map(c => {
-                 const investor = investors?.find(i => i.id === c.investorId);
-                 return <ConnectionRequestItem key={c.id} connection={c} investor={investor}/>
-             }) : <p className="text-muted-foreground text-center py-8">No connection requests yet.</p>}
+             {connections && connections.length > 0 ? connections.map(c => <ConnectionRequestItem key={c.id} connection={c}/>) : <p className="text-muted-foreground text-center py-8">No connection requests yet.</p>}
           </CardContent>
         </Card>
       </TabsContent>

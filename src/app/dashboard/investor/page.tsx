@@ -14,15 +14,13 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { CheckCircle2, XCircle, Hourglass, Link2 } from "lucide-react";
-import { useCollection, useDoc, useFirebase, useMemoFirebase } from "@/firebase";
-import { collection, doc, query, where } from "firebase/firestore";
 import type { Startup, Investor, Connection } from "@/lib/types";
+import { mockConnections, mockInvestors, mockStartups } from "@/lib/data";
+import { useMemo } from "react";
 
 
 function ConnectionItem({ connection }: { connection: Connection & {id: string} }) {
-  const { firestore } = useFirebase();
-  const startupRef = useMemoFirebase(() => doc(firestore, 'startups', connection.startupId), [firestore, connection.startupId]);
-  const { data: startup, isLoading } = useDoc<Startup>(startupRef);
+  const startup = mockStartups.find(s => s.id === connection.startupId);
 
   const statusIcon = {
     pending: <Hourglass className="h-4 w-4 text-yellow-500" />,
@@ -30,7 +28,7 @@ function ConnectionItem({ connection }: { connection: Connection & {id: string} 
     denied: <XCircle className="h-4 w-4 text-red-500" />,
   };
   
-  if (isLoading || !startup) {
+  if (!startup) {
     return <div className="flex items-center gap-4">Loading connection...</div>;
   }
   
@@ -56,25 +54,15 @@ function ConnectionItem({ connection }: { connection: Connection & {id: string} 
 
 
 export default function InvestorDashboard() {
-  const { user, firestore } = useFirebase();
-
-  const investorQuery = useMemoFirebase(() => user ? query(collection(firestore, 'investors'), where('userId', '==', user.uid)) : null, [firestore, user]);
-  const { data: investors, isLoading: isLoadingInvestors } = useCollection<Investor>(investorQuery);
-  const investor = investors?.[0];
-
-  const { data: startups, isLoading: isLoadingStartups } = useCollection<Startup>(useMemoFirebase(() => collection(firestore, 'startups'), [firestore]));
-
-  const connectionsQuery = useMemoFirebase(() => investor ? query(collection(firestore, 'connectionRequests'), where('investorId', '==', investor.id)) : null, [firestore, investor]);
-  const { data: connections, isLoading: isLoadingConnections } = useCollection<Connection>(connectionsQuery);
+  // In a real app, this would come from an API or auth context
+  const investor = useMemo(() => mockInvestors[0], []);
+  const startups = useMemo(() => mockStartups, []);
+  const connections = useMemo(() => mockConnections.filter(c => c.investorId === investor.id), [investor.id]);
 
   const startupProfilesForAI = startups?.map(s => JSON.stringify(s)) || [];
 
-  if (isLoadingInvestors || isLoadingStartups || isLoadingConnections) {
-    return <div>Loading dashboard...</div>
-  }
-
   if (!investor) {
-    return <div>No investor profile found for this user.</div>
+    return <div>Loading dashboard...</div>
   }
 
   return (

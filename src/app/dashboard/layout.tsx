@@ -27,8 +27,7 @@ import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import Link from 'next/link';
 import { usePathname, useRouter } from "next/navigation";
-import { useFirebase } from "@/firebase";
-import { signOut } from "firebase/auth";
+import { useToast } from "@/hooks/use-toast";
 
 const InvestorNav = () => (
   <>
@@ -90,26 +89,18 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { auth, user, isUserLoading } = useFirebase();
+  const { toast } = useToast();
+
 
   const handleLogout = async () => {
-    await signOut(auth);
+    toast({ title: "Logged Out", description: "You have been successfully logged out." });
     router.push('/login');
   };
 
   const role = pathname.includes('/investor') ? 'investor' : 'startup';
 
-  if (isUserLoading) {
-    return <div>Loading...</div>; // Or a proper loading skeleton
-  }
-
-  if (!user) {
-    router.push('/login');
-    return null;
-  }
-  
-  const userName = user.displayName || user.email || (role === 'investor' ? 'Aria Montgomery' : 'Alex Chen');
-  const userAvatar = user.photoURL || (role === 'investor' ? 'https://picsum.photos/seed/201/200/200' : 'https://picsum.photos/seed/301/200/200');
+  const userName = role === 'investor' ? 'Aria Montgomery' : 'Alex Chen';
+  const userAvatar = role === 'investor' ? 'https://picsum.photos/seed/201/200/200' : 'https://picsum.photos/seed/301/200/200';
   
   return (
     <SidebarProvider defaultOpen>
@@ -125,7 +116,7 @@ export default function DashboardLayout({
         <SidebarFooter className="border-t -mx-2 pt-2">
            <SidebarMenu>
             <SidebarMenuItem>
-                <SidebarMenuButton href="#" tooltip="Account">
+                <SidebarMenuButton onClick={() => toast({title: "Coming Soon!", description: "Account settings will be available in a future update."})} tooltip="Account">
                     <User />
                     <span>Account</span>
                 </SidebarMenuButton>

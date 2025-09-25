@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -25,9 +24,6 @@ import {
 } from "@/components/ui/select";
 import type { Startup } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
-import { useFirebase } from "@/firebase";
-import { doc } from "firebase/firestore";
-import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
 const profileFormSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
@@ -41,12 +37,11 @@ const profileFormSchema = z.object({
 type ProfileFormValues = z.infer<typeof profileFormSchema>;
 
 interface StartupProfileFormProps {
-  startup: Startup & { id: string };
+  startup: Startup;
 }
 
 export function StartupProfileForm({ startup }: StartupProfileFormProps) {
   const { toast } = useToast();
-  const { firestore } = useFirebase();
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
     defaultValues: {
@@ -61,11 +56,6 @@ export function StartupProfileForm({ startup }: StartupProfileFormProps) {
   });
 
   function onSubmit(data: ProfileFormValues) {
-    if (!firestore || !startup.id) return;
-    
-    const startupDocRef = doc(firestore, 'startups', startup.id);
-    updateDocumentNonBlocking(startupDocRef, data);
-
     toast({
       title: "Profile Updated!",
       description: "Your startup profile has been successfully saved.",

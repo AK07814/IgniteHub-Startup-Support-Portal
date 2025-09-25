@@ -34,7 +34,11 @@ export interface Notification {
   id: string;
   userId: string; // The user who receives the notification (startup ID)
   type: 'INTEREST' | 'CONNECTION_REQUEST' | 'CONNECTION_ACCEPTED';
-  fromUser: Pick<Investor, 'id' | 'name' | 'avatarUrl'>;
+  fromUser: { 
+    id: string;
+    name: string;
+    avatarUrl?: string;
+  };
   createdAt: string;
   read: boolean;
 }
