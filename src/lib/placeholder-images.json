@@ -1,3 +1,52 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "logo-innovate-ai",
+      "description": "Logo for Innovate AI",
+      "imageUrl": "https://images.unsplash.com/photo-1633311905139-7b6088a69e33?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxBSSUyMGxvZ298ZW58MHx8fHwxNzU4ODE1ODYxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "AI logo"
+    },
+    {
+      "id": "logo-ecoworks",
+      "description": "Logo for EcoWorks",
+      "imageUrl": "https://images.unsplash.com/photo-1623668514914-ab262971bc88?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxzdXN0YWluYWJpbGl0eSUyMGxvZ298ZW58MHx8fHwxNzU4NzE4Nzg4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "sustainability logo"
+    },
+    {
+      "id": "logo-healthful",
+      "description": "Logo for Healthful",
+      "imageUrl": "https://images.unsplash.com/photo-1674450371215-550d33a2d81e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxoZWFsdGglMjBsb2dvfGVufDB8fHx8MTc1ODczMDMzNXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "health logo"
+    },
+    {
+      "id": "logo-fintech-future",
+      "description": "Logo for FinTech Future",
+      "imageUrl": "https://images.unsplash.com/photo-1679317932396-cae5f94067ed?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxmaW5hbmNlJTIwbG9nb3xlbnwwfHx8fDE3NTg4MTUxMzh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "finance logo"
+    },
+    {
+      "id": "logo-quantum-leap",
+      "description": "Logo for QuantumLeap",
+      "imageUrl": "https://images.unsplash.com/photo-1661348027215-08382c6628ac?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHx0ZWNoJTIwbG9nb3xlbnwwfHx8fDE3NTg3NzAxMTV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "tech logo"
+    },
+    {
+      "id": "avatar-investor-1",
+      "description": "Avatar for an investor",
+      "imageUrl": "https://images.unsplash.com/photo-1655249493799-9cee4fe983bb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwcm9mZXNzaW9uYWwlMjBwZXJzb258ZW58MHx8fHwxNzU4ODA1ODc2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "professional person"
+    },
+    {
+      "id": "avatar-investor-2",
+      "description": "Avatar for an investor",
+      "imageUrl": "https://images.unsplash.com/photo-1580894732444-8ecded7900cd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxidXNpbmVzcyUyMHBlcnNvbnxlbnwwfHx8fDE3NTg3OTc5ODd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "business person"
+    },
+    {
+      "id": "avatar-startup-founder",
+      "description": "Avatar for a startup founder",
+      "imageUrl": "https://images.unsplash.com/photo-1681949101473-9aea8b928a55?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxmb3VuZGVyJTIwcGVyc29ufGVufDB8fHx8MTc1ODgyMDUwN3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "founder person"
+    }
+  ]
 }
