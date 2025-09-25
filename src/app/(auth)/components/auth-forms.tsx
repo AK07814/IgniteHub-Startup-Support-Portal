@@ -8,7 +8,7 @@ import { Briefcase, Rocket } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { useFirebase, addDocumentNonBlocking } from "@/firebase";
+import { useFirebase } from "@/firebase";
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from "firebase/auth";
 import { collection, doc, getDoc, setDoc } from "firebase/firestore";
 import { v4 as uuidv4 } from 'uuid';
@@ -43,7 +43,6 @@ export function AuthForm({ type }: AuthFormProps) {
         };
         await setDoc(userDocRef, userData);
         
-        // Create a corresponding startup or investor profile
         if (role === 'startup') {
             const startupId = uuidv4();
             const startupDocRef = doc(firestore, "startups", startupId);
@@ -51,9 +50,9 @@ export function AuthForm({ type }: AuthFormProps) {
                 id: startupId,
                 userId: user.uid,
                 name: (form.elements.namedItem("name") as HTMLInputElement).value || "New Startup",
-                description: "",
-                industry: "",
-                location: "",
+                description: "Describe your startup here.",
+                industry: "Tech",
+                location: "Not specified",
                 website: "",
                 contactEmail: email,
                 fundingStage: "Idea",
@@ -68,8 +67,9 @@ export function AuthForm({ type }: AuthFormProps) {
                 name: (form.elements.namedItem("name") as HTMLInputElement).value || "New Investor",
                 type: "Angel",
                 investmentFocus: [],
-                location: "",
-                contactEmail: email
+                location: "Not specified",
+                contactEmail: email,
+                avatarUrl: `https://picsum.photos/seed/${investorId}/200/200`
             });
         }
 

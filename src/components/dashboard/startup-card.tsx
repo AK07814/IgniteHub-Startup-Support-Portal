@@ -32,7 +32,7 @@ export function StartupCard({ startup }: StartupCardProps) {
         />
         <div>
           <CardTitle className="font-headline text-xl">{startup.name}</CardTitle>
-          <p className="text-sm text-muted-foreground">{startup.shortDescription}</p>
+          <p className="text-sm text-muted-foreground line-clamp-2">{startup.description}</p>
         </div>
       </CardHeader>
       <CardContent className="flex-grow space-y-3">
@@ -44,12 +44,8 @@ export function StartupCard({ startup }: StartupCardProps) {
           <MapPin className="h-4 w-4" />
           <span>{startup.location}</span>
         </div>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <DollarSign className="h-4 w-4" />
-            <span>Seeking ${startup.fundingSought.toLocaleString()}</span>
-        </div>
         <div className="pt-2">
-            <Badge variant="secondary">{startup.stage}</Badge>
+            <Badge variant="secondary">{startup.fundingStage}</Badge>
         </div>
       </CardContent>
       <CardFooter className="flex justify-end gap-2">

@@ -2,10 +2,8 @@ export type UserRole = 'startup' | 'investor';
 
 export interface BaseUser {
   id: string;
-  name: string;
   email: string;
-  role: UserRole;
-  avatarUrl: string;
+  userType: UserRole;
 }
 
 export interface Startup {
@@ -13,29 +11,30 @@ export interface Startup {
   name: string;
   logoUrl: string;
   industry: string;
-  stage: 'Idea' | 'Prototype' | 'Seed' | 'Growth';
+  fundingStage: 'Idea' | 'Prototype' | 'Seed' | 'Growth';
   location: string;
-  shortDescription: string;
-  fullDescription: string;
+  description: string;
   website: string;
-  teamSize: number;
-  fundingSought: number;
+  userId: string;
+  contactEmail: string;
 }
 
 export interface Investor {
   id: string;
   name: string;
-  firmName?: string;
-  avatarUrl: string;
-  investmentInterests: string[];
-  profileSummary: string;
+  type: string;
+  investmentFocus: string[];
+  location: string;
+  contactEmail: string;
+  userId: string;
+  avatarUrl?: string;
 }
 
 export interface Notification {
   id: string;
   userId: string; // The user who receives the notification (startup ID)
   type: 'INTEREST' | 'CONNECTION_REQUEST' | 'CONNECTION_ACCEPTED';
-  fromUser: Pick<BaseUser, 'id' | 'name' | 'avatarUrl' | 'role'>;
+  fromUser: Pick<Investor, 'id' | 'name' | 'avatarUrl'>;
   createdAt: string;
   read: boolean;
 }

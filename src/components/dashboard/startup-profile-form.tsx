@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -24,19 +25,17 @@ import {
 } from "@/components/ui/select";
 import type { Startup } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
-import { useFirebase, updateDocumentNonBlocking } from "@/firebase";
+import { useFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
+import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
 const profileFormSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
   industry: z.string().min(1, "Please select an industry."),
-  stage: z.enum(["Idea", "Prototype", "Seed", "Growth"]),
+  fundingStage: z.enum(["Idea", "Prototype", "Seed", "Growth"]),
   location: z.string().min(2, "Location is required."),
   website: z.string().url("Please enter a valid URL."),
-  teamSize: z.coerce.number().min(1, "Team size must be at least 1."),
-  fundingSought: z.coerce.number().min(0),
-  shortDescription: z.string().max(150, "Description must be 150 characters or less."),
-  fullDescription: z.string().min(50, "Please provide a more detailed description."),
+  description: z.string().min(50, "Please provide a more detailed description."),
 });
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>;
@@ -53,14 +52,12 @@ export function StartupProfileForm({ startup }: StartupProfileFormProps) {
     defaultValues: {
       name: startup.name || "",
       industry: startup.industry || "",
-      stage: startup.stage || "Idea",
+      fundingStage: startup.fundingStage || "Idea",
       location: startup.location || "",
       website: startup.website || "",
-      teamSize: startup.teamSize || 1,
-      fundingSought: startup.fundingSought || 0,
-      shortDescription: startup.shortDescription || "",
-      fullDescription: startup.fullDescription || "",
+      description: startup.description || "",
     },
+    mode: "onChange",
   });
 
   function onSubmit(data: ProfileFormValues) {
@@ -131,11 +128,11 @@ export function StartupProfileForm({ startup }: StartupProfileFormProps) {
              />
             <FormField
                 control={form.control}
-                name="stage"
+                name="fundingStage"
                 render={({ field }) => (
                     <FormItem>
                     <FormLabel>Stage</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onValuechange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                         <SelectTrigger>
                             <SelectValue placeholder="Select your current stage" />
@@ -165,55 +162,11 @@ export function StartupProfileForm({ startup }: StartupProfileFormProps) {
                 </FormItem>
             )}
             />
-             <FormField
-            control={form.control}
-            name="teamSize"
-            render={({ field }) => (
-                <FormItem>
-                <FormLabel>Team Size</FormLabel>
-                <FormControl>
-                    <Input type="number" {...field} />
-                </FormControl>
-                <FormMessage />
-                </FormItem>
-            )}
-            />
         </div>
-
-        <FormField
-            control={form.control}
-            name="fundingSought"
-            render={({ field }) => (
-                <FormItem>
-                <FormLabel>Funding Amount Sought ($)</FormLabel>
-                <FormControl>
-                    <Input type="number" {...field} />
-                </FormControl>
-                 <FormDescription>
-                    Enter the amount of funding you are currently seeking.
-                </FormDescription>
-                <FormMessage />
-                </FormItem>
-            )}
-        />
         
         <FormField
             control={form.control}
-            name="shortDescription"
-            render={({ field }) => (
-                <FormItem>
-                <FormLabel>Short Description (Elevator Pitch)</FormLabel>
-                <FormControl>
-                    <Input maxLength={150} placeholder="A one-liner about your startup." {...field} />
-                </FormControl>
-                <FormMessage />
-                </FormItem>
-            )}
-        />
-
-        <FormField
-            control={form.control}
-            name="fullDescription"
+            name="description"
             render={({ field }) => (
                 <FormItem>
                 <FormLabel>Full Description</FormLabel>
@@ -229,7 +182,7 @@ export function StartupProfileForm({ startup }: StartupProfileFormProps) {
             )}
         />
         <div className="flex justify-end">
-            <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground">Save Changes</Button>
+            <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground" disabled={!form.formState.isDirty}>Save Changes</Button>
         </div>
       </form>
     </Form>
