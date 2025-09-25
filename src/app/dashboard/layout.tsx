@@ -100,7 +100,6 @@ export default function DashboardLayout({
   const role = pathname.includes('/investor') ? 'investor' : 'startup';
 
   const userName = role === 'investor' ? 'Aria Montgomery' : 'Alex Chen';
-  const userAvatar = role === 'investor' ? 'https://picsum.photos/seed/201/200/200' : 'https://picsum.photos/seed/301/200/200';
   
   return (
     <SidebarProvider defaultOpen>
@@ -142,7 +141,6 @@ export default function DashboardLayout({
                     <span className="sr-only">Toggle notifications</span>
                 </Button>
                 <Avatar>
-                    <AvatarImage src={userAvatar} alt={userName} />
                     <AvatarFallback>{userName.charAt(0)}</AvatarFallback>
                 </Avatar>
             </div>

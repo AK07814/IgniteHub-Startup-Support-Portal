@@ -1,7 +1,5 @@
 "use client";
 
-import { StartupCard } from "@/components/dashboard/startup-card";
-import { AiSuggestions } from "@/components/dashboard/ai-suggestions";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -14,8 +12,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { CheckCircle2, XCircle, Hourglass, Link2 } from "lucide-react";
-import type { Startup, Investor, Connection } from "@/lib/types";
-import { mockConnections, mockInvestors, mockStartups } from "@/lib/data";
+import type { Connection } from "@/lib/types";
+import { mockInvestors, mockStartups } from "@/lib/data";
 import { useMemo } from "react";
 
 
@@ -56,10 +54,7 @@ function ConnectionItem({ connection }: { connection: Connection & {id: string} 
 export default function InvestorDashboard() {
   // In a real app, this would come from an API or auth context
   const investor = useMemo(() => mockInvestors[0], []);
-  const startups = useMemo(() => mockStartups, []);
-  const connections = useMemo(() => mockConnections.filter(c => c.investorId === investor.id), [investor.id]);
-
-  const startupProfilesForAI = startups?.map(s => JSON.stringify(s)) || [];
+  const connections: (Connection & {id: string})[] = useMemo(() => [], []);
 
   if (!investor) {
     return <div>Loading dashboard...</div>
@@ -93,17 +88,11 @@ export default function InvestorDashboard() {
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
-            {startups?.map((startup) => (
-              <StartupCard key={startup.id} startup={startup} />
-            ))}
+            <p className="text-muted-foreground text-center col-span-2 py-8">No startups to display at the moment.</p>
           </div>
         </div>
 
         <div className="space-y-8">
-           <div id="ai-suggestions">
-             <AiSuggestions investorProfile={JSON.stringify(investor)} startupProfiles={startupProfilesForAI} />
-           </div>
-           
            <div id="connections">
             <Card>
               <CardHeader>
@@ -113,9 +102,9 @@ export default function InvestorDashboard() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                {connections?.map(connection => (
+                {connections?.length > 0 ? connections.map(connection => (
                   <ConnectionItem key={connection.id} connection={connection} />
-                ))}
+                )) : <p className="text-muted-foreground text-center py-8">No connections yet.</p>}
               </CardContent>
             </Card>
            </div>
